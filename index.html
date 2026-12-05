@@ -150,9 +150,7 @@ const opts=$('opts');
 opts.innerHTML=groups.map(g=>`<div class="grp"><h2>${g.t}</h2>${g.h?`<p class="hint">${g.h}</p>`:''}<div class="choices">${g.o.map(o=>`<button class="ch" data-k="${g.k}" data-v="${o[0]}" aria-pressed="false"><b>${o[3]?`<i class="sw" style="background:${o[3]}"></i>`:''}${o[1]}</b>${o[2]?`<span>${o[2]}</span>`:''}</button>`).join('')}</div>${g.k==='gpu'?'<p class="note" id="gpuNote"></p>':''}${g.k==='ssd'?'<p class="hint" style="margin-top:8px">* No 13", subir memória ou armazenamento já inclui a GPU de 10 núcleos (+$100). É regra da Apple.</p>':''}</div>`).join('')
  +`<div class="grp"><h2>Imposto de venda (sales tax)</h2><p class="hint">Depende do endereço de entrega. Fayetteville, GA é 7%.</p><div class="tax"><input id="tax" type="number" inputmode="decimal" min="0" max="15" step="0.25" aria-label="Imposto em porcentagem"><span>%</span></div></div>`
  +`<div class="grp"><h2>Quando vai comprar?</h2><p class="hint">Começa em hoje. Mude a data pra ver quando chega e quando cada valor é cobrado.</p><div class="tax"><input id="buy" type="date" aria-label="Data da compra" style="width:190px"></div></div>`;
-let reset='';
-opts.addEventListener('click',e=>{const b=e.target.closest('.ch');if(!b||b.disabled)return;const k=b.dataset.k,v=b.dataset.v;reset='';
- if(k==='gpu'&&v==='8'&&S.size===13&&(S.mem>16||S.ssd>512)){S.mem=16;S.ssd=512;reset='Pra ter a GPU de 8 núcleos, a memória voltou pra 16 GB e o armazenamento pra 512 GB. Só nessa configuração a Apple oferece a de 8 núcleos.'}
+opts.addEventListener('click',e=>{const b=e.target.closest('.ch');if(!b||b.disabled)return;const k=b.dataset.k,v=b.dataset.v;
  S[k]=isNaN(+v)?v:+v;if(k==='size'&&S.size===13)S.gpu=8;render()});
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
@@ -178,8 +176,8 @@ function render(syncTax=true){
  const late=S.mem===32||S.ssd>=2048;
  // botões
  document.querySelectorAll('.ch').forEach(b=>{const v=b.dataset.v,k=b.dataset.k;b.setAttribute('aria-pressed',String(S[k])===v);
-  if(k==='gpu'){b.hidden=v==='8'&&S.size===15;b.disabled=false;if(v==='10')b.querySelector('span').textContent=S.size===15?'incluído':'+$100'}});
- $('gpuNote').textContent=S.size===15?'No 15" a GPU de 10 núcleos já vem incluída, sem custo a mais.':reset?reset:forced?`Com ${S.mem>16?S.mem+' GB de memória':GB(S.ssd)+' de armazenamento'}, a Apple exige a GPU de 10 núcleos no 13". Toque em "GPU de 8 núcleos" pra voltar pra configuração básica.`:'';
+  if(k==='gpu'){b.hidden=v==='8'&&S.size===15;b.disabled=v==='8'&&forced;if(v==='10')b.querySelector('span').textContent=S.size===15?'incluído':'+$100'}});
+ $('gpuNote').textContent=S.size===15?'No 15" a GPU de 10 núcleos já vem incluída, sem custo a mais.':forced?`Atenção: com ${[S.mem>16?S.mem+' GB de memória':'',S.ssd>512?GB(S.ssd)+' de armazenamento':''].filter(Boolean).join(' e ')}, a GPU tem que ser a de 10 núcleos (regra da Apple). Já foi trocada automaticamente.`:'';
  if(syncTax)$('tax').value=S.tax;
  const colors={sky:'Azul-céu',silver:'Prateado',star:'Estelar',night:'Meia-noite'};
  $('price').textContent=usd0(price);
