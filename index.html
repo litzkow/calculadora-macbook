@@ -105,8 +105,6 @@ header p{color:var(--mute);margin:0;max-width:62ch}
       <div class="m" id="acM"></div>
       <div class="row"><span>Juros</span><b>0%</b></div>
       <div class="row"><span>Imposto (pago de uma vez, fora das parcelas)</span><b id="acT"></b></div>
-      <div class="row"><span>Volta em dinheiro (3% Daily Cash)</span><b id="acC"></b></div>
-      <div class="row"><span>Custo real no fim</span><b id="acF"></b></div>
       <div class="when">
         <h4>Quando cada coisa é paga</h4>
         <div id="steps"></div>
@@ -116,7 +114,6 @@ header p{color:var(--mute);margin:0;max-width:62ch}
     <div class="pay">
       <h3>À vista</h3>
       <div class="m" id="cash"></div>
-      <div class="row"><span>Com Apple Card volta 3%</span><b id="cashC"></b></div>
     </div>
   </div>
 
@@ -184,8 +181,8 @@ function render(syncTax=true){
  $('ship').textContent=late?'30 dez – 7 jan':'ter, 8 dez';
  const care={none:'',y:'$89.99/ano',m:'$8.99/mês',one:'$19.99/mês'}[S.care];
  $('careRow').hidden=!care;$('careV').textContent=care;
- $('acM').textContent=usd(acm)+'/mês';$('acT').textContent=usd(tax);$('acC').textContent='− '+usd(cb);$('acF').textContent=usd(total-cb);
- $('cash').textContent=usd(total);$('cashC').textContent='− '+usd(cb);
+ $('acM').textContent=usd(acm)+'/mês';$('acT').textContent=usd(tax);
+ $('cash').textContent=usd(total);
  // datas: mês de envio
  const now=new Date();let sy=now.getFullYear(),sm=now.getMonth()+(late?1:0);if(sm>11){sm-=12;sy++}
  const d1=lastDay(sy,sm+1),dLast=lastDay(sy,sm+12);
