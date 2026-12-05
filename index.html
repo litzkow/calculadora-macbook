@@ -118,8 +118,6 @@ header p{color:var(--mute);margin:0;max-width:62ch}
   </div>
 
   <div class="sendbox">
-    <label for="who">Seu nome</label>
-    <input id="who" type="text" autocomplete="name" placeholder="Ex.: João">
     <button class="send" id="send" type="button">Enviar minha escolha pro Thiago</button>
     <p class="foot" id="sendMsg" aria-live="polite" style="text-align:center;margin-top:8px">O Thiago recebe tudo por e-mail na hora. Mudou de ideia depois? Troque as opções e envie de novo: chega um e-mail novo pra ele.</p>
   </div>
@@ -150,8 +148,15 @@ const groups=[
 ];
 const opts=$('opts');
 opts.innerHTML=groups.map(g=>`<div class="grp"><h2>${g.t}</h2>${g.h?`<p class="hint">${g.h}</p>`:''}<div class="choices">${g.o.map(o=>`<button class="ch" data-k="${g.k}" data-v="${o[0]}" aria-pressed="false"><b>${o[3]?`<i class="sw" style="background:${o[3]}"></i>`:''}${o[1]}</b>${o[2]?`<span>${o[2]}</span>`:''}</button>`).join('')}</div>${g.k==='gpu'?'<p class="note" id="gpuNote"></p>':''}${g.k==='ssd'?'<p class="hint" style="margin-top:8px">* No 13", subir memória ou armazenamento já inclui a GPU de 10 núcleos (+$100). É regra da Apple.</p>':''}</div>`).join('')
- +`<div class="grp"><h2>Imposto de venda (sales tax)</h2><p class="hint">Depende do endereço de entrega. Fayetteville, GA é 7%.</p><div class="tax"><input id="tax" type="number" inputmode="decimal" min="0" max="15" step="0.25" aria-label="Imposto em porcentagem"><span>%</span></div></div>`;
+ +`<div class="grp"><h2>Imposto de venda (sales tax)</h2><p class="hint">Depende do endereço de entrega. Fayetteville, GA é 7%.</p><div class="tax"><input id="tax" type="number" inputmode="decimal" min="0" max="15" step="0.25" aria-label="Imposto em porcentagem"><span>%</span></div></div>`
+ +`<div class="grp"><h2>Quando vai comprar?</h2><p class="hint">Começa em hoje. Mude a data pra ver quando chega e quando cada valor é cobrado.</p><div class="tax"><input id="buy" type="date" aria-label="Data da compra" style="width:190px"></div></div>`;
 opts.addEventListener('click',e=>{const b=e.target.closest('.ch');if(!b||b.disabled)return;const k=b.dataset.k,v=b.dataset.v;S[k]=isNaN(+v)?v:+v;if(k==='size'&&S.size===13)S.gpu=8;render()});
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+let buy=today();
+$('buy').value=iso(buy);$('buy').min=iso(buy);
+$('buy').addEventListener('change',e=>{const[y,m,d]=e.target.value.split('-').map(Number);buy=y?new Date(y,m-1,d):today();if(buy<today())buy=today();render(false)});
 $('tax').addEventListener('input',e=>{const v=parseFloat(e.target.value);S.tax=isNaN(v)?0:Math.min(Math.max(v,0),15);render(false)});
 
 const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
@@ -178,18 +183,23 @@ function render(syncTax=true){
  $('cfg').textContent=`${S.size}", M5 CPU 10 / GPU ${S.gpu}, ${S.mem} GB, ${GB(S.ssd)}, ${colors[S.color]}, carregador ${S.ad} W`;
  const ex=$('exact');ex.textContent=exact?'Preço igual ao da tela da Apple':'Preço estimado: confira na Apple';ex.className='tag'+(exact?'':' est');
  $('taxPct').textContent=S.tax.toString().replace('.',',')+'%';$('taxV').textContent=usd(tax);$('tot').textContent=usd(total);$('barT').textContent=usd0(total);
- $('ship').textContent=late?'30 dez – 7 jan':'ter, 8 dez';
+ const DOW=['dom','seg','ter','qua','qui','sex','sáb'],MS=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+ const short=d=>`${DOW[d.getDay()]}, ${d.getDate()} ${MS[d.getMonth()]}`;
+ const biz=(d,n)=>{const x=new Date(d);while(n>0){x.setDate(x.getDate()+1);const w=x.getDay();if(w&&w<6)n--}return x};
+ const plus=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+ const shipDay=late?plus(buy,23):biz(buy,1);
+ $('ship').textContent=late?`${short(plus(buy,25))} – ${short(plus(buy,33))}`:short(biz(buy,2));
  const care={none:'',y:'$89.99/ano',m:'$8.99/mês',one:'$19.99/mês'}[S.care];
  $('careRow').hidden=!care;$('careV').textContent=care;
  $('acM').textContent=usd(acm)+'/mês';$('acT').textContent=usd(tax);
  $('cash').textContent=usd(total);
  // datas: mês de envio
- const now=new Date();let sy=now.getFullYear(),sm=now.getMonth()+(late?1:0);if(sm>11){sm-=12;sy++}
+ const sy=shipDay.getFullYear(),sm=shipDay.getMonth();
  const d1=lastDay(sy,sm+1),dLast=lastDay(sy,sm+12);
  $('steps').innerHTML=`<div class="step"><time>${fmt(d1)}</time><p>Imposto <b>${usd(tax)}</b> + 1ª parcela <b>${usd(acm)}</b> = <b>${usd(tax+acm)}</b></p></div>`+
   `<div class="step"><time>Todo fim de mês</time><p>Parcela de <b>${usd(acm)}</b>, da 2ª à 12ª</p></div>`+
   `<div class="step"><time>${fmt(dLast)}</time><p>12ª e última parcela</p></div>`+
-  (late?`<p class="foot" style="margin:4px 0 0">Essa configuração só é enviada no fim de dezembro ou começo de janeiro. Se sair ainda em dezembro, tudo vence um mês antes.</p>`:'');
+  `<p class="foot" style="margin:4px 0 0">Envio previsto em ${MES[sm]}${late?' (configuração sob encomenda, a data pode variar)':''}. Se o Mac for enviado em outro mês, tudo anda junto com ele.</p>`;
  // mensagem pro Thiago, com os nomes como aparecem na Apple Store
  const EN={sky:'Sky Blue',silver:'Silver',star:'Starlight',night:'Midnight'};
  const ADN={40:'40W Dynamic Power Adapter with 60W Max',35:'35W Dual USB-C Port',70:'70W USB-C'};
@@ -207,17 +217,18 @@ function render(syncTax=true){
 Preço: ${usd(price)}
 Imposto (${S.tax}%): ${usd(tax)}
 Total: ${usd(total)}
-Parcela: ${usd(acm)}/mês por 12 meses${exact?'':'\n(Preço estimado pela calculadora, confirmar na Apple)'}`;
+Parcela: ${usd(acm)}/mês por 12 meses
+Compra prevista: ${buy.getDate()}/${buy.getMonth()+1}/${buy.getFullYear()}
+Entrega prevista: ${$('ship').textContent}${exact?'':'\n(Preço estimado pela calculadora, confirmar na Apple)'}`;
  try{localStorage.setItem('mba-cfg2',JSON.stringify(S))}catch(e){}
 }
 let msg='';
 $('send').addEventListener('click',async()=>{
- const name=$('who').value.trim(),out=$('sendMsg'),btn=$('send');
- if(!name){out.textContent='Escreve seu nome antes de enviar.';$('who').focus();return}
+ const out=$('sendMsg'),btn=$('send');
  btn.disabled=true;out.textContent='Enviando…';
  try{
   const r=await fetch('https://formsubmit.co/ajax/thiago_litzkow@icloud.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
-   body:JSON.stringify({_subject:'MacBook Air escolhido por '+name,_template:'box',_captcha:'false',Nome:name,Escolha:msg})});
+   body:JSON.stringify({_subject:'MacBook Air escolhido pelo Paulo',_template:'box',_captcha:'false',Escolha:msg})});
   const j=await r.json().catch(()=>({}));
   if(!r.ok||j.success===false||j.success==='false')throw new Error(j.message||'erro');
   out.textContent='Enviado! O Thiago já recebeu sua escolha. Se mudar de ideia, é só trocar as opções e enviar de novo.';
