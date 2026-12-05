@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora MacBook Air</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calmo, direto, de conta de mesa — números grandes, poucas palavras
+   IDEA: um balcão de orçamento à noite: você monta, o total responde na hora
+   PICTURE: o total grande, vivo, ao lado das escolhas
+   COLOUR+TYPE: fundo ameixa-escuro, branco, rosa de destaque, lilás de apoio; Inter Tight leve + Inter
+   LAYOUT: escolhas à esquerda, resultado fixo à direita; no celular, escolhas e barra de total embaixo */
+:root{color-scheme:dark;--bg:#1a0f1f;--panel:#24162b;--line:#3a2843;--ink:#fff;--mute:#c9bcd3;--rose:#ff8fa3;--dusk:#8f7aa8;--ok:#9be3b8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Inter Tight",Inter,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,56px) max(5vw,16px) 120px}
+header h1{font-weight:300;font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+header p{color:var(--mute);margin:0;max-width:62ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:28px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="wrap">
+<header>
+  <h1>Monte o seu MacBook Air e veja o preço final</h1>
+  <p>Escolha cada opção. O valor com imposto e as parcelas no Apple Card mudam na hora.</p>
+</header>
+
+<div class="grid">
+<style>
+.opts{display:flex;flex-direction:column;gap:22px}
+.grp h2{font-size:18px;font-weight:600;margin:0 0 4px}
+.grp .hint{color:var(--mute);font-size:14px;margin:0 0 10px}
+.choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ch{all:unset;box-sizing:border-box;min-height:56px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.ch b{font-weight:600;font-size:15px}
+.ch span{font-size:13px;color:var(--mute);white-space:nowrap}
+.ch[aria-pressed=true]{border-color:var(--rose);box-shadow:0 0 0 1px var(--rose) inset;background:#2f1b33}
+.ch:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.ch[disabled]{opacity:.35;cursor:not-allowed}
+.ch[hidden]{display:none}
+.sw{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px;border:1px solid #fff4}
+.note{font-size:14px;color:var(--rose);margin:8px 0 0}
+.note:empty{display:none}
+.tax{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tax input{width:110px;font:16px Inter;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.tax input:focus-visible{outline:2px solid var(--rose)}
+</style>
+<section class="opts" id="opts"></section>
+
+<style>
+.res{position:sticky;top:20px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,2.5vw,28px)}
+@media(max-width:900px){.res{position:static}}
+.lbl{font-size:14px;color:var(--mute);margin:0}
+.big{font-size:clamp(44px,7vw,64px);font-weight:300;line-height:1;margin:6px 0 4px;white-space:nowrap}
+.sub{color:var(--mute);font-size:14px;margin:0}
+.tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;background:#3a2843;color:var(--mute);margin-top:8px}
+.tag.est{background:#4a2533;color:var(--rose)}
+.cards{display:flex;flex-direction:column;gap:12px;margin-top:20px}
+.pay{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--bg)}
+.pay.best{border-color:var(--ok)}
+.pay h3{margin:0;font-size:16px;font-weight:600;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pay h3 em{font-style:normal;font-size:13px;color:var(--ok);font-weight:500}
+.pay .m{font-family:"Inter Tight";font-size:28px;font-weight:500;margin:4px 0;white-space:nowrap}
+.row{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--mute);padding:2px 0}
+.row b{color:var(--ink);font-weight:500;white-space:nowrap;text-align:right}
+.when{margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--line)}
+.when h4{margin:0 0 8px;font-size:15px;font-weight:600}
+.step{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:14px;padding:6px 0}
+.step time{color:var(--rose);font-weight:600;white-space:nowrap}
+.step p{margin:0;color:var(--mute)}
+.step p b{color:var(--ink);font-weight:500;white-space:nowrap}
+.foot{font-size:13px;color:var(--mute);margin-top:14px}
+.bar{display:none}
+@media(max-width:900px){.bar{display:flex;position:fixed;left:0;right:0;bottom:0;justify-content:space-between;align-items:center;gap:10px;padding:12px max(5vw,16px);background:#24162bf2;border-top:1px solid var(--line);backdrop-filter:blur(8px);z-index:5}
+.bar b{font-family:"Inter Tight";font-size:22px;font-weight:500;white-space:nowrap}.bar a{color:var(--rose);font-size:14px;white-space:nowrap}}
+</style>
+<aside class="res" id="res">
+  <p class="lbl">Preço do Mac (sem imposto)</p>
+  <div class="big" id="price">—</div>
+  <p class="sub" id="cfg"></p>
+  <span class="tag" id="exact"></span>
+  <div class="row" style="margin-top:12px"><span>Imposto de venda (<span id="taxPct"></span>)</span><b id="taxV"></b></div>
+  <div class="row"><span>Total com imposto</span><b id="tot"></b></div>
+  <div class="row"><span>Entrega prevista</span><b id="ship"></b></div>
+  <div class="row" id="careRow"><span>AppleCare (à parte)</span><b id="careV"></b></div>
+
+  <div class="cards">
+    <div class="pay best">
+      <h3>Apple Card em 12x <em>sem juros</em></h3>
+      <div class="m" id="acM"></div>
+      <div class="row"><span>Juros</span><b>0%</b></div>
+      <div class="row"><span>Imposto (pago de uma vez, fora das parcelas)</span><b id="acT"></b></div>
+      <div class="row"><span>Volta em dinheiro (3% Daily Cash)</span><b id="acC"></b></div>
+      <div class="row"><span>Custo real no fim</span><b id="acF"></b></div>
+      <div class="when">
+        <h4>Quando cada coisa é paga</h4>
+        <div id="steps"></div>
+        <p class="foot" style="margin-top:6px">A fatura do Apple Card fecha no último dia do mês e vence no último dia do mês seguinte. O imposto e a 1ª parcela entram na fatura do mês em que o Mac é enviado. Pague o imposto inteiro nessa fatura pra não pagar juros nele.</p>
+      </div>
+    </div>
+    <div class="pay">
+      <h3>À vista</h3>
+      <div class="m" id="cash"></div>
+      <div class="row"><span>Com Apple Card volta 3%</span><b id="cashC"></b></div>
+    </div>
+  </div>
+
+  <p class="foot">Preços das telas da Apple Store (EUA) em 5/dez/2026. Combinações que não apareceram nas telas são estimadas somando cada opção. Confira o valor final na Apple antes de pagar.</p>
+</aside>
+</div>
+</div>
+
+<div class="bar"><span><b id="barT">—</b> <small style="color:var(--mute)">com imposto</small></span><a href="#res">Ver parcelas ↓</a></div>
+
+<script>
+{
+const S={size:13,color:'sky',gpu:8,mem:16,ssd:512,ad:40,care:'none',tax:7};
+try{const o=JSON.parse(localStorage.getItem('mba-cfg2')||'{}');for(const k in S)if(k in o)S[k]=o[k]}catch(e){}
+const $=id=>document.getElementById(id);
+const usd=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const usd0=n=>'$'+Math.round(n).toLocaleString('en-US');
+const MEM={16:0,24:100,32:300},SSD={512:0,1024:200,2048:700,4096:1700},AD={40:0,35:20,70:20};
+const GB=v=>v>=1024?(v/1024)+' TB':v+' GB';
+const groups=[
+ {k:'size',t:'Tamanho da tela',o:[[13,'13 polegadas','$1,299'],[15,'15 polegadas','$1,499']]},
+ {k:'color',t:'Cor',h:'Não muda o preço.',o:[['sky','Azul-céu','','#c3d3df'],['silver','Prateado','','#dfe0e2'],['star','Estelar','','#ece3d4'],['night','Meia-noite','','#343a46']]},
+ {k:'gpu',t:'Chip M5',h:'CPU de 10 núcleos nos dois. A diferença é o gráfico (GPU).',o:[[8,'GPU de 8 núcleos','incluído'],[10,'GPU de 10 núcleos','+$100']]},
+ {k:'mem',t:'Memória (RAM)',h:'16 GB dá conta de estudo, internet e escritório.',o:[[16,'16 GB','incluído'],[24,'24 GB','+$100*'],[32,'32 GB','+$300*']]},
+ {k:'ssd',t:'Armazenamento',o:[[512,'512 GB','incluído'],[1024,'1 TB','+$200*'],[2048,'2 TB','+$700*'],[4096,'4 TB','+$1,700*']]},
+ {k:'ad',t:'Carregador',h:'Todos funcionam em 110 V e 220 V. No Brasil precisa de adaptador de tomada.',o:[[40,'40 W (60 W máx.)','incluído'],[35,'35 W duas portas','+$20'],[70,'70 W carga rápida','+$20']]},
+ {k:'care',t:'AppleCare (seguro)',h:'Cobrado à parte, não entra no total do Mac.',o:[['none','Sem AppleCare',''],['y','AppleCare+ anual','$89.99/ano'],['m','AppleCare+ mensal','$8.99/mês'],['one','AppleCare One','$19.99/mês']]}
+];
+const opts=$('opts');
+opts.innerHTML=groups.map(g=>`<div class="grp"><h2>${g.t}</h2>${g.h?`<p class="hint">${g.h}</p>`:''}<div class="choices">${g.o.map(o=>`<button class="ch" data-k="${g.k}" data-v="${o[0]}" aria-pressed="false"><b>${o[3]?`<i class="sw" style="background:${o[3]}"></i>`:''}${o[1]}</b>${o[2]?`<span>${o[2]}</span>`:''}</button>`).join('')}</div>${g.k==='gpu'?'<p class="note" id="gpuNote"></p>':''}${g.k==='ssd'?'<p class="hint" style="margin-top:8px">* No 13", subir memória ou armazenamento já inclui a GPU de 10 núcleos (+$100). É regra da Apple.</p>':''}</div>`).join('')
+ +`<div class="grp"><h2>Imposto de venda (sales tax)</h2><p class="hint">Depende do endereço de entrega. Fayetteville, GA é 7%.</p><div class="tax"><input id="tax" type="number" inputmode="decimal" min="0" max="15" step="0.25" aria-label="Imposto em porcentagem"><span>%</span></div></div>`;
+opts.addEventListener('click',e=>{const b=e.target.closest('.ch');if(!b||b.disabled)return;const k=b.dataset.k,v=b.dataset.v;S[k]=isNaN(+v)?v:+v;if(k==='size'&&S.size===13)S.gpu=8;render()});
+$('tax').addEventListener('input',e=>{const v=parseFloat(e.target.value);S.tax=isNaN(v)?0:Math.min(Math.max(v,0),15);render(false)});
+
+const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const lastDay=(y,m)=>new Date(y,m+1,0);
+const fmt=d=>`${d.getDate()} de ${MES[d.getMonth()]} de ${d.getFullYear()}`;
+const r2=n=>Math.round(n*100)/100;
+function render(syncTax=true){
+ const forced=S.size===13&&(S.mem>16||S.ssd>512);
+ if(S.size===15||forced)S.gpu=10;
+ const gpuUp=S.size===13&&S.gpu===10?100:0;
+ const price=(S.size===13?1299:1499)+gpuUp+MEM[S.mem]+SSD[S.ssd]+AD[S.ad];
+ const seen=(S.size===13&&(S.mem===16||S.ssd===512))||(S.size===15&&S.mem===16&&S.ssd===512);
+ const exact=seen&&S.ad===40;
+ const t=S.tax/100,tax=r2(price*t),total=price+tax;
+ const acm=r2(price/12),cb=r2(price*0.03);
+ const late=S.mem===32||S.ssd>=2048;
+ // botões
+ document.querySelectorAll('.ch').forEach(b=>{const v=b.dataset.v,k=b.dataset.k;b.setAttribute('aria-pressed',String(S[k])===v);
+  if(k==='gpu'){b.hidden=v==='8'&&S.size===15;b.disabled=v==='8'&&forced;if(v==='10')b.querySelector('span').textContent=S.size===15?'incluído':'+$100'}});
+ $('gpuNote').textContent=S.size===15?'No 15" a GPU de 10 núcleos já vem incluída, sem custo a mais.':forced?'Com mais memória ou armazenamento, a Apple passa o 13" pra GPU de 10 núcleos.':'';
+ if(syncTax)$('tax').value=S.tax;
+ const colors={sky:'Azul-céu',silver:'Prateado',star:'Estelar',night:'Meia-noite'};
+ $('price').textContent=usd0(price);
+ $('cfg').textContent=`${S.size}", M5 CPU 10 / GPU ${S.gpu}, ${S.mem} GB, ${GB(S.ssd)}, ${colors[S.color]}, carregador ${S.ad} W`;
+ const ex=$('exact');ex.textContent=exact?'Preço igual ao da tela da Apple':'Preço estimado: confira na Apple';ex.className='tag'+(exact?'':' est');
+ $('taxPct').textContent=S.tax.toString().replace('.',',')+'%';$('taxV').textContent=usd(tax);$('tot').textContent=usd(total);$('barT').textContent=usd0(total);
+ $('ship').textContent=late?'30 dez – 7 jan':'ter, 8 dez';
+ const care={none:'',y:'$89.99/ano',m:'$8.99/mês',one:'$19.99/mês'}[S.care];
+ $('careRow').hidden=!care;$('careV').textContent=care;
+ $('acM').textContent=usd(acm)+'/mês';$('acT').textContent=usd(tax);$('acC').textContent='− '+usd(cb);$('acF').textContent=usd(total-cb);
+ $('cash').textContent=usd(total);$('cashC').textContent='− '+usd(cb);
+ // datas: mês de envio
+ const now=new Date();let sy=now.getFullYear(),sm=now.getMonth()+(late?1:0);if(sm>11){sm-=12;sy++}
+ const d1=lastDay(sy,sm+1),dLast=lastDay(sy,sm+12);
+ $('steps').innerHTML=`<div class="step"><time>${fmt(d1)}</time><p>Imposto <b>${usd(tax)}</b> + 1ª parcela <b>${usd(acm)}</b> = <b>${usd(tax+acm)}</b></p></div>`+
+  `<div class="step"><time>Todo fim de mês</time><p>Parcela de <b>${usd(acm)}</b>, da 2ª à 12ª</p></div>`+
+  `<div class="step"><time>${fmt(dLast)}</time><p>12ª e última parcela</p></div>`+
+  (late?`<p class="foot" style="margin:4px 0 0">Essa configuração só é enviada no fim de dezembro ou começo de janeiro. Se sair ainda em dezembro, tudo vence um mês antes.</p>`:'');
+ try{localStorage.setItem('mba-cfg2',JSON.stringify(S))}catch(e){}
+}
+render();
+}
+</script>
+</body>
+</html>
