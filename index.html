@@ -45,7 +45,7 @@ header p{color:var(--mute);margin:0;max-width:62ch}
 .ch[aria-pressed=true]{border-color:var(--rose);box-shadow:0 0 0 1px var(--rose) inset;background:#2f1b33}
 .ch:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
 .ch[disabled]{opacity:.35;cursor:not-allowed}
-.ch[hidden]{display:none}
+.ch[hidden],[hidden]{display:none!important}
 .sw{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px;border:1px solid #fff4}
 .note{font-size:14px;color:var(--rose);margin:8px 0 0}
 .note:empty{display:none}
@@ -100,7 +100,7 @@ header p{color:var(--mute);margin:0;max-width:62ch}
   <div class="row" id="careRow"><span>AppleCare (à parte)</span><b id="careV"></b></div>
 
   <div class="cards">
-    <div class="pay best">
+    <div class="pay best" id="payCard">
       <h3>Apple Card em 12x <em>sem juros</em></h3>
       <div class="m" id="acM"></div>
       <div class="row"><span>Juros</span><b>0%</b></div>
@@ -111,9 +111,10 @@ header p{color:var(--mute);margin:0;max-width:62ch}
         <p class="foot" style="margin-top:6px">A fatura do Apple Card fecha no último dia do mês e vence no último dia do mês seguinte. O imposto e a 1ª parcela entram na fatura do mês em que o Mac é enviado. Pague o imposto inteiro nessa fatura pra não pagar juros nele.</p>
       </div>
     </div>
-    <div class="pay">
-      <h3>À vista</h3>
+    <div class="pay best" id="payCash">
+      <h3>À vista <em>pago de uma vez</em></h3>
       <div class="m" id="cash"></div>
+      <div class="row"><span>Cobrado quando o Mac é enviado</span><b id="cashShip"></b></div>
     </div>
   </div>
 
@@ -130,7 +131,7 @@ header p{color:var(--mute);margin:0;max-width:62ch}
 
 <script>
 {
-const BASE={size:13,color:'sky',gpu:8,mem:16,ssd:512,ad:40,care:'none',tax:7};
+const BASE={size:13,color:'sky',gpu:8,mem:16,ssd:512,ad:40,care:'none',pay:'card',tax:7};
 const S={...BASE};
 try{const o=JSON.parse(localStorage.getItem('mba-cfg2')||'{}');for(const k in S)if(k in o)S[k]=o[k]}catch(e){}
 const $=id=>document.getElementById(id);
@@ -145,6 +146,7 @@ const groups=[
  {k:'mem',t:'Memória (RAM)',h:'16 GB dá conta de estudo, internet e escritório.',o:[[16,'16 GB','incluído'],[24,'24 GB','+$100*'],[32,'32 GB','+$300*']]},
  {k:'ssd',t:'Armazenamento',o:[[512,'512 GB','incluído'],[1024,'1 TB','+$200*'],[2048,'2 TB','+$700*'],[4096,'4 TB','+$1,700*']]},
  {k:'ad',t:'Carregador',h:'Todos funcionam em 110 V e 220 V. No Brasil precisa de adaptador de tomada.',o:[[40,'40 W (60 W máx.)','incluído'],[35,'35 W duas portas','+$20'],[70,'70 W carga rápida','+$20']]},
+ {k:'pay',t:'Forma de pagamento',o:[['card','Apple Card em 12x','sem juros'],['cash','À vista','tudo de uma vez']]},
  {k:'care',t:'AppleCare (seguro)',h:'Cobrado à parte, não entra no total do Mac.',o:[['none','Sem AppleCare',''],['y','AppleCare+ anual','$89.99/ano'],['m','AppleCare+ mensal','$8.99/mês'],['one','AppleCare One','$19.99/mês']]}
 ];
 const opts=$('opts');
@@ -195,8 +197,10 @@ function render(syncTax=true){
  $('careRow').hidden=!care;$('careV').textContent=care;
  $('acM').textContent=usd(acm)+'/mês';$('acT').textContent=usd(tax);
  $('cash').textContent=usd(total);
+ $('payCard').hidden=S.pay!=='card';$('payCash').hidden=S.pay!=='cash';
  // datas: mês de envio
  const sy=shipDay.getFullYear(),sm=shipDay.getMonth();
+ $('cashShip').textContent=late?'em '+MES[sm]:short(shipDay);
  const d1=lastDay(sy,sm+1),dLast=lastDay(sy,sm+12);
  $('steps').innerHTML=`<div class="step"><time>${fmt(d1)}</time><p>Imposto <b>${usd(tax)}</b> + 1ª parcela <b>${usd(acm)}</b> = <b>${usd(tax+acm)}</b></p></div>`+
   `<div class="step"><time>Todo fim de mês</time><p>Parcela de <b>${usd(acm)}</b>, da 2ª à 12ª</p></div>`+
@@ -214,12 +218,12 @@ function render(syncTax=true){
 • Power Adapter: ${ADN[S.ad]}
 • Keyboard: U.S. English
 • AppleCare: ${CAN[S.care]}
-• Payment: Apple Card Monthly Installments (12 meses)
+• Payment: ${S.pay==='card'?'Finance - Apple Card Monthly Installments (12 meses)':'Buy (à vista)'}
 
 Preço: ${usd(price)}
 Imposto (${S.tax}%): ${usd(tax)}
 Total: ${usd(total)}
-Parcela: ${usd(acm)}/mês por 12 meses
+${S.pay==='card'?`Parcela: ${usd(acm)}/mês por 12 meses`:'Pagamento à vista, de uma vez'}
 Comprando em: ${buy.getDate()}/${buy.getMonth()+1}/${buy.getFullYear()}
 Entrega prevista: ${$('ship').textContent}${exact?'':'\n(Preço estimado pela calculadora, confirmar na Apple)'}`;
  try{localStorage.setItem('mba-cfg2',JSON.stringify(S))}catch(e){}
