@@ -152,7 +152,7 @@ opts.innerHTML=groups.map(g=>`<div class="grp"><h2>${g.t}</h2>${g.h?`<p class="h
  +`<div class="grp"><h2>Imposto de venda (sales tax)</h2><p class="hint">Depende do endereço de entrega. Fayetteville, GA é 7%.</p><div class="tax"><input id="tax" type="number" inputmode="decimal" min="0" max="15" step="0.25" aria-label="Imposto em porcentagem"><span>%</span></div></div>`
  +`<div class="grp"><button class="ch" id="resetBtn" type="button" style="width:100%"><b>Voltar tudo pro básico</b><span>13", GPU de 8 núcleos, 16 GB, 512 GB</span></button></div>`
  +`<div class="grp"><h2>Quando vai comprar?</h2><p class="hint">Começa em hoje. Mude a data pra ver quando chega e quando cada valor é cobrado.</p><div class="tax"><input id="buy" type="date" aria-label="Data da compra" style="width:190px"></div></div>`;
-opts.addEventListener('click',e=>{const b=e.target.closest('.ch');if(!b||b.disabled)return;const k=b.dataset.k,v=b.dataset.v;
+opts.addEventListener('click',e=>{const b=e.target.closest('.ch');if(!b||b.disabled||!b.dataset.k)return;const k=b.dataset.k,v=b.dataset.v;
  S[k]=isNaN(+v)?v:+v;if(k==='size'&&S.size===13)S.gpu=8;render()});
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
