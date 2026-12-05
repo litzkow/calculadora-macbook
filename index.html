@@ -174,7 +174,7 @@ function render(syncTax=true){
  const seen=(S.size===13&&(S.mem===16||S.ssd===512))||(S.size===15&&S.mem===16&&S.ssd===512);
  const exact=seen&&S.ad===40;
  const t=S.tax/100,tax=r2(price*t),total=price+tax;
- const acm=r2(price/12),cb=r2(price*0.03);
+ const acm=r2(price/12);
  const late=S.mem===32||S.ssd>=2048;
  // botões
  document.querySelectorAll('.ch').forEach(b=>{const v=b.dataset.v,k=b.dataset.k;b.setAttribute('aria-pressed',String(S[k])===v);
