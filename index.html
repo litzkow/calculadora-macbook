@@ -130,7 +130,8 @@ header p{color:var(--mute);margin:0;max-width:62ch}
 
 <script>
 {
-const S={size:13,color:'sky',gpu:8,mem:16,ssd:512,ad:40,care:'none',tax:7};
+const BASE={size:13,color:'sky',gpu:8,mem:16,ssd:512,ad:40,care:'none',tax:7};
+const S={...BASE};
 try{const o=JSON.parse(localStorage.getItem('mba-cfg2')||'{}');for(const k in S)if(k in o)S[k]=o[k]}catch(e){}
 const $=id=>document.getElementById(id);
 const usd=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -149,6 +150,7 @@ const groups=[
 const opts=$('opts');
 opts.innerHTML=groups.map(g=>`<div class="grp"><h2>${g.t}</h2>${g.h?`<p class="hint">${g.h}</p>`:''}<div class="choices">${g.o.map(o=>`<button class="ch" data-k="${g.k}" data-v="${o[0]}" aria-pressed="false"><b>${o[3]?`<i class="sw" style="background:${o[3]}"></i>`:''}${o[1]}</b>${o[2]?`<span>${o[2]}</span>`:''}</button>`).join('')}</div>${g.k==='gpu'?'<p class="note" id="gpuNote"></p>':''}${g.k==='ssd'?'<p class="hint" style="margin-top:8px">* No 13", subir memória ou armazenamento já inclui a GPU de 10 núcleos (+$100). É regra da Apple.</p>':''}</div>`).join('')
  +`<div class="grp"><h2>Imposto de venda (sales tax)</h2><p class="hint">Depende do endereço de entrega. Fayetteville, GA é 7%.</p><div class="tax"><input id="tax" type="number" inputmode="decimal" min="0" max="15" step="0.25" aria-label="Imposto em porcentagem"><span>%</span></div></div>`
+ +`<div class="grp"><button class="ch" id="resetBtn" type="button" style="width:100%"><b>Voltar tudo pro básico</b><span>13", GPU de 8 núcleos, 16 GB, 512 GB</span></button></div>`
  +`<div class="grp"><h2>Quando vai comprar?</h2><p class="hint">Começa em hoje. Mude a data pra ver quando chega e quando cada valor é cobrado.</p><div class="tax"><input id="buy" type="date" aria-label="Data da compra" style="width:190px"></div></div>`;
 opts.addEventListener('click',e=>{const b=e.target.closest('.ch');if(!b||b.disabled)return;const k=b.dataset.k,v=b.dataset.v;
  S[k]=isNaN(+v)?v:+v;if(k==='size'&&S.size===13)S.gpu=8;render()});
@@ -158,6 +160,7 @@ const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 let buy=today();
 $('buy').value=iso(buy);$('buy').min=iso(buy);
 $('buy').addEventListener('change',e=>{const[y,m,d]=e.target.value.split('-').map(Number);buy=y?new Date(y,m-1,d):today();if(buy<today())buy=today();render(false)});
+$('resetBtn').addEventListener('click',()=>{Object.assign(S,BASE);try{localStorage.removeItem('mba-cfg2')}catch(e){}render()});
 $('tax').addEventListener('input',e=>{const v=parseFloat(e.target.value);S.tax=isNaN(v)?0:Math.min(Math.max(v,0),15);render(false)});
 
 const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
