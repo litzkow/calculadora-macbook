@@ -124,7 +124,7 @@ header p{color:var(--mute);margin:0;max-width:62ch}
     <label for="who">Seu nome</label>
     <input id="who" type="text" autocomplete="name" placeholder="Ex.: João">
     <button class="send" id="send" type="button">Enviar minha escolha pro Thiago</button>
-    <p class="foot" id="sendMsg" aria-live="polite" style="text-align:center;margin-top:8px">O Thiago recebe tudo por e-mail na hora.</p>
+    <p class="foot" id="sendMsg" aria-live="polite" style="text-align:center;margin-top:8px">O Thiago recebe tudo por e-mail na hora. Mudou de ideia depois? Troque as opções e envie de novo: chega um e-mail novo pra ele.</p>
   </div>
   <p class="foot">Preços das telas da Apple Store (EUA) em 5/dez/2026. Combinações que não apareceram nas telas são estimadas somando cada opção. Confira o valor final na Apple antes de pagar.</p>
 </aside>
@@ -223,7 +223,7 @@ $('send').addEventListener('click',async()=>{
    body:JSON.stringify({_subject:'MacBook Air escolhido por '+name,_template:'box',_captcha:'false',Nome:name,Escolha:msg})});
   const j=await r.json().catch(()=>({}));
   if(!r.ok||j.success===false||j.success==='false')throw new Error(j.message||'erro');
-  out.textContent='Enviado! O Thiago já recebeu sua escolha.';
+  out.textContent='Enviado! O Thiago já recebeu sua escolha. Se mudar de ideia, é só trocar as opções e enviar de novo.';
  }catch(e){out.textContent='Não deu pra enviar agora. Tenta de novo em alguns minutos.'}
  btn.disabled=false;
 });
