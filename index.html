@@ -78,6 +78,8 @@ header p{color:var(--mute);margin:0;max-width:62ch}
 .step p{margin:0;color:var(--mute)}
 .step p b{color:var(--ink);font-weight:500;white-space:nowrap}
 .foot{font-size:13px;color:var(--mute);margin-top:14px}
+.send{display:flex;align-items:center;justify-content:center;text-align:center;margin-top:18px;padding:14px;min-height:52px;border-radius:14px;background:#25d366;color:#0b2e17;font-weight:600;text-decoration:none}
+.send:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .bar{display:none}
 @media(max-width:900px){.bar{display:flex;position:fixed;left:0;right:0;bottom:0;justify-content:space-between;align-items:center;gap:10px;padding:12px max(5vw,16px);background:#24162bf2;border-top:1px solid var(--line);backdrop-filter:blur(8px);z-index:5}
 .bar b{font-family:"Inter Tight";font-size:22px;font-weight:500;white-space:nowrap}.bar a{color:var(--rose);font-size:14px;white-space:nowrap}}
@@ -113,6 +115,8 @@ header p{color:var(--mute);margin:0;max-width:62ch}
     </div>
   </div>
 
+  <a class="send" id="send" href="#" target="_blank" rel="noopener">Enviar minha escolha pro Thiago no WhatsApp</a>
+  <p class="foot" style="text-align:center;margin-top:8px">Abre o WhatsApp com a mensagem pronta. É só apertar enviar.</p>
   <p class="foot">Preços das telas da Apple Store (EUA) em 5/dez/2026. Combinações que não apareceram nas telas são estimadas somando cada opção. Confira o valor final na Apple antes de pagar.</p>
 </aside>
 </div>
@@ -180,6 +184,27 @@ function render(syncTax=true){
   `<div class="step"><time>Todo fim de mês</time><p>Parcela de <b>${usd(acm)}</b>, da 2ª à 12ª</p></div>`+
   `<div class="step"><time>${fmt(dLast)}</time><p>12ª e última parcela</p></div>`+
   (late?`<p class="foot" style="margin:4px 0 0">Essa configuração só é enviada no fim de dezembro ou começo de janeiro. Se sair ainda em dezembro, tudo vence um mês antes.</p>`:'');
+ // mensagem pro Thiago, com os nomes como aparecem na Apple Store
+ const EN={sky:'Sky Blue',silver:'Silver',star:'Starlight',night:'Midnight'};
+ const ADN={40:'40W Dynamic Power Adapter with 60W Max',35:'35W Dual USB-C Port',70:'70W USB-C'};
+ const CAN={none:'No AppleCare coverage',y:'AppleCare+ Annual ($89.99/yr)',m:'AppleCare+ Monthly ($8.99/mo)',one:'AppleCare One Individual ($19.99/mo)'};
+ const msg=`Oi Thiago! Esse é o MacBook Air que eu escolhi:
+
+• Model: ${S.size}-inch
+• Color: ${EN[S.color]}
+• Chip: M5 10-core CPU, ${S.gpu}-core GPU, 16-core Neural Engine
+• Memory: ${S.mem}GB
+• Storage: ${GB(S.ssd).replace(' ','')} SSD
+• Power Adapter: ${ADN[S.ad]}
+• Keyboard: U.S. English
+• AppleCare: ${CAN[S.care]}
+• Payment: Apple Card Monthly Installments (12 meses)
+
+Preço: ${usd(price)}
+Imposto (${S.tax}%): ${usd(tax)}
+Total: ${usd(total)}
+Parcela: ${usd(acm)}/mês por 12 meses${exact?'':'\n(Preço estimado pela calculadora, confirmar na Apple)'}`;
+ $('send').href='https://wa.me/16198134061?text='+encodeURIComponent(msg);
  try{localStorage.setItem('mba-cfg2',JSON.stringify(S))}catch(e){}
 }
 render();
