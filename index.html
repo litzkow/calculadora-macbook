@@ -73,8 +73,11 @@ header p{color:var(--mute);margin:0;max-width:62ch}
 .row b{color:var(--ink);font-weight:500;white-space:nowrap;text-align:right}
 .when{margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--line)}
 .when h4{margin:0 0 8px;font-size:15px;font-weight:600}
-.step{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:14px;padding:6px 0}
-.step time{color:var(--rose);font-weight:600;white-space:nowrap}
+.step{display:flex;justify-content:space-between;align-items:center;gap:14px;font-size:14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.step strong{display:block;font-size:15px;font-weight:600}
+.step .v{flex:none;font-size:16px;font-weight:600;white-space:nowrap}
+.pay .row b{flex:none}
+.step time{color:var(--rose);font-weight:500}
 .step p{margin:0;color:var(--mute)}
 .step p b{color:var(--ink);font-weight:500;white-space:nowrap}
 .foot{font-size:13px;color:var(--mute);margin-top:14px}
@@ -108,7 +111,7 @@ header p{color:var(--mute);margin:0;max-width:62ch}
       <div class="when">
         <h4>Quando cada coisa é paga</h4>
         <div id="steps"></div>
-        <p class="foot" style="margin-top:6px">A fatura do Apple Card fecha no último dia do mês e vence no último dia do mês seguinte. O imposto e a 1ª parcela entram na fatura do mês em que o Mac é enviado. Pague o imposto inteiro nessa fatura pra não pagar juros nele.</p>
+        <p class="foot" style="margin-top:6px">O imposto vem sozinho, antes das parcelas, e é pago inteiro de uma vez. As 12 parcelas começam no mês seguinte e não têm juros.</p>
       </div>
     </div>
     <div class="pay best" id="payCash">
@@ -201,11 +204,13 @@ function render(syncTax=true){
  // datas: mês de envio
  const sy=shipDay.getFullYear(),sm=shipDay.getMonth();
  $('cashShip').textContent=late?'em '+MES[sm]:short(shipDay);
- const d1=lastDay(sy,sm+1),dLast=lastDay(sy,sm+12);
- $('steps').innerHTML=`<div class="step"><time>${fmt(d1)}</time><p>Imposto <b>${usd(tax)}</b> + 1ª parcela <b>${usd(acm)}</b> = <b>${usd(tax+acm)}</b></p></div>`+
-  `<div class="step"><time>Todo fim de mês</time><p>Parcela de <b>${usd(acm)}</b>, da 2ª à 12ª</p></div>`+
-  `<div class="step"><time>${fmt(dLast)}</time><p>12ª e última parcela</p></div>`+
-  `<p class="foot" style="margin:4px 0 0">Envio previsto em ${MES[sm]}${late?' (configuração sob encomenda, a data pode variar)':''}. Se o Mac for enviado em outro mês, tudo anda junto com ele.</p>`;
+ const dTax=lastDay(sy,sm+1),d1=lastDay(sy,sm+2),d2=lastDay(sy,sm+3),dLast=lastDay(sy,sm+13);
+ const step=(nome,quando,v,obs)=>`<div class="step"><div><strong>${nome}</strong><time>${quando}</time>${obs?`<p>${obs}</p>`:''}</div><span class="v">${v}</span></div>`;
+ $('steps').innerHTML=step('1. Primeiro, só o imposto',fmt(dTax),usd(tax),'Paga uma vez e acabou.')+
+  step('2. Depois, a 1ª parcela',fmt(d1),usd(acm))+
+  step('3. Da 2ª à 11ª parcela','Todo fim de mês',usd(acm),`A próxima é em ${fmt(d2)}.`)+
+  step('4. A 12ª e última parcela',fmt(dLast),usd(acm),'Mac quitado!')+
+  `<p class="foot" style="margin:10px 0 0">Datas pra quem compra hoje, com envio previsto em ${MES[sm]}${late?' (configuração sob encomenda, a data pode variar)':''}. Se o Mac for enviado em outro mês, todas as datas andam junto.</p>`;
  // mensagem pro Thiago, com os nomes como aparecem na Apple Store
  const EN={sky:'Sky Blue',silver:'Silver',star:'Starlight',night:'Midnight'};
  const ADN={40:'40W Dynamic Power Adapter with 60W Max',35:'35W Dual USB-C Port',70:'70W USB-C'};
